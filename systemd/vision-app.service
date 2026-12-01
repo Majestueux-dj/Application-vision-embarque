@@ -1,0 +1,22 @@
+[Unit]
+Description=Vision embarquee - acquisition video et traitement d'image
+After=local-fs.target
+
+[Service]
+Type=simple
+# les options sont dans /etc/default/vision-app (le "-" = pas d'erreur si le fichier n'existe pas)
+EnvironmentFile=-/etc/default/vision-app
+ExecStart=/usr/bin/vision-app $VISION_ARGS
+# si le programme plante (ex: webcam débranchée) systemd le relance
+Restart=on-failure
+RestartSec=2
+# un peu plus prioritaire que les autres programmes
+Nice=-5
+# TODO: ne pas tourner en root -> créer un utilisateur "vision" dans le groupe
+# "video" avec useradd dans la recette Yocto, puis décommenter :
+#User=vision
+#SupplementaryGroups=video
+StateDirectory=vision
+
+[Install]
+WantedBy=multi-user.target

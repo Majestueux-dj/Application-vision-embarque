@@ -1,0 +1,51 @@
+# local.conf du projet vision-app
+# Copie automatiquement dans build/conf/ par oe-init-build-env (TEMPLATECONF).
+# Les chemins /work/... sont ceux du conteneur Docker (voir docker/run.sh).
+
+# Carte cible. qemuarm64 = carte ARM 64 bits emulee, pas besoin de materiel.
+MACHINE ??= "qemuarm64"
+
+DISTRO ?= "poky"
+
+# systemd au lieu de sysvinit (le service vision-app.service en a besoin)
+INIT_MANAGER = "systemd"
+
+# Pas d'ecran sur la carte : on enleve l'interface graphique.
+# Sinon OpenCV tire GTK et tout X11/Wayland avec lui.
+DISTRO_FEATURES:remove = "x11 wayland vulkan"
+
+# Telechargements et cache partages, en dehors du dossier build
+# (on peut supprimer build/ sans tout retelecharger)
+DL_DIR ?= "/work/yocto/downloads"
+SSTATE_DIR ?= "/work/yocto/sstate-cache"
+
+# Supprime les fichiers de travail apres chaque recette : economise
+# plusieurs dizaines de Go
+INHERIT += "rm_work"
+
+PACKAGE_CLASSES ?= "package_ipk"
+
+# Pour le developpement : root sans mot de passe, connexion ssh possible.
+# A ENLEVER pour une image de production.
+EXTRA_IMAGE_FEATURES ?= "debug-tweaks"
+
+USER_CLASSES ?= "buildstats"
+PATCHRESOLVE = "noop"
+
+# Arrete le build proprement si le disque est presque plein
+BB_DISKMON_DIRS ??= "\
+    STOPTASKS,${TMPDIR},1G,100K \
+    STOPTASKS,${DL_DIR},1G,100K \
+    STOPTASKS,${SSTATE_DIR},1G,100K \
+    STOPTASKS,/tmp,100M,100K \
+    HALT,${TMPDIR},100M,1K \
+    HALT,${DL_DIR},100M,1K \
+    HALT,${SSTATE_DIR},100M,1K \
+    HALT,/tmp,10M,1K"
+
+# Nombre de taches en parallele : par defaut = nombre de coeurs.
+# Si la machine manque de RAM (OpenCV est gourmand), baisser par ex. a 8 :
+#BB_NUMBER_THREADS = "8"
+#PARALLEL_MAKE = "-j 8"
+
+CONF_VERSION = "2"

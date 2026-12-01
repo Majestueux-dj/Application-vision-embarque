@@ -1,0 +1,10 @@
+build/
+build-*/
+*.jpg
+*.swp
+.cache/
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/

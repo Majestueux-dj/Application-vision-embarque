@@ -1,0 +1,3 @@
+# Options de vision-app (lu par vision-app.service)
+# voir "vision-app -h" pour la liste
+VISION_ARGS="-d /dev/video0 -W 640 -H 480 -f 30 -m mouvement -o /var/lib/vision -i 2000"

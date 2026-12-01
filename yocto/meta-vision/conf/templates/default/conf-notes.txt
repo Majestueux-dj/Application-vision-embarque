@@ -1,0 +1,10 @@
+
+Projet vision-app. Cibles principales :
+
+    bitbake vision-image                  image complete
+    bitbake vision-image -c populate_sdk  SDK de compilation croisee
+    bitbake vision-app                    juste l'application
+
+Tester l'image (sans carte) :
+
+    runqemu qemuarm64 nographic slirp
